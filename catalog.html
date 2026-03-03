@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amélie | Каталог Десертов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wine: #4A1525;
+            --powder: #FDECEF;
+            --white: #FFFFFF;
+            --text-dark: #333333;
+            --text-light: #777777;
+            --bg-light: #FDFBFB;
+            --success: #2a9d8f;
+            --shadow: 0 10px 25px rgba(74, 21, 37, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-light); color: var(--text-dark); overflow-x: hidden; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; color: var(--wine); }
+
+        /* --- ШАПКА --- */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; background: var(--white);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-size: 26px; font-weight: 700; color: var(--wine); text-decoration: none; }
+        .header-tools { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        
+        /* Кнопка конструктора */
+        .custom-cake-btn {
+            background: var(--powder); color: var(--wine); text-decoration: none;
+            padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 14px;
+            transition: 0.3s; border: 1px solid var(--powder);
+        }
+        .custom-cake-btn:hover { background: transparent; border-color: var(--wine); transform: scale(1.05); }
+
+        /* Поиск */
+        .search-box input { 
+            padding: 8px 15px; border-radius: 20px; border: 1px solid #ddd; 
+            outline: none; width: 160px; transition: 0.3s; font-family: inherit;
+        }
+        .search-box input:focus { width: 220px; border-color: var(--wine); }
+
+        .cart-icon-wrapper { position: relative; cursor: pointer; color: var(--wine); font-size: 24px; transition: 0.3s; border: none; background: none; }
+        .cart-icon-wrapper:hover { transform: scale(1.1); }
+        .cart-badge {
+            position: absolute; top: -5px; right: -8px; background: #e63946; color: white;
+            font-size: 11px; width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+
+        /* --- ФИЛЬТРЫ И СОРТИРОВКА --- */
+        .catalog-controls { padding: 30px 5% 10px; text-align: center; }
+        .filters { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 8px 18px; border: 2px solid var(--powder); background: transparent;
+            border-radius: 30px; cursor: pointer; font-weight: 600; color: var(--wine); transition: 0.3s;
+        }
+        .filter-btn.active, .filter-btn:hover { background: var(--powder); border-color: var(--wine); }
+        .fav-filter { color: #d90429; border-color: #ffb3c1; background: #fff0f3; }
+        .fav-filter.active { background: #ffb3c1; color: white; }
+
+        .sort-select { padding: 8px 12px; border-radius: 15px; border: 1px solid #ddd; font-family: inherit; color: var(--wine); cursor: pointer; outline: none; }
+
+        /* --- СЕТКА ТОВАРОВ --- */
+        .grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px; padding: 20px 5% 50px; max-width: 1400px; margin: 0 auto;
+        }
+
+        .card {
+            background: var(--white); border-radius: 20px; padding: 15px;
+            position: relative; transition: 0.4s; border: 1px solid #f0f0f0;
+            display: flex; flex-direction: column; animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card:hover { transform: translateY(-10px); box-shadow: var(--shadow); border-color: var(--powder); z-index: 10; }
+        
+        .img-wrap { position: relative; border-radius: 15px; overflow: hidden; height: 240px; cursor: pointer; }
+        .card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .card:hover img { transform: scale(1.05); }
+
+        .heart-btn {
+            position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.9);
+            border: none; border-radius: 50%; width: 35px; height: 35px; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); color: #ccc; transition: 0.3s; font-size: 18px; display: flex; align-items: center; justify-content: center;
+        }
+        .heart-btn.active { color: #e63946; }
+        .heart-btn:hover { transform: scale(1.1); }
+
+        .info-btn {
+            position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.9);
+            width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 16px; font-weight: bold; cursor: pointer; color: var(--wine); box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.3s;
+        }
+        .info-btn:hover { background: var(--wine); color: white; }
+
+        .card h3 { font-size: 18px; margin: 15px 0 8px; font-family: 'Montserrat'; line-height: 1.3; }
+        .card-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; }
+        .price { font-size: 20px; font-weight: 700; color: var(--wine); }
+
+        .add-to-cart {
+            background: var(--wine); color: white; border: none; padding: 10px 18px;
+            border-radius: 15px; cursor: pointer; font-weight: 600; transition: 0.3s;
+        }
+        .add-to-cart:hover { background: #360f1b; box-shadow: 0 5px 15px rgba(74, 21, 37, 0.3); }
+        .add-to-cart.success { background: var(--success); transform: scale(1.05); }
+
+        /* --- МОДАЛЬНОЕ ОКНО (Быстрый просмотр) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 2000; backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 25px; max-width: 400px; width: 90%;
+            position: relative; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 28px; cursor: pointer; color: #aaa; transition: 0.3s; border: none; background: none;}
+        .close-modal:hover { color: var(--wine); }
+        .modal-img { width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 15px; }
+
+        /* --- КОРЗИНА --- */
+        .cart-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2999; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .cart-overlay.show { opacity: 1; visibility: visible; }
+
+        .cart-panel {
+            position: fixed; top: 0; right: -450px; width: 420px; height: 100%;
+            background: white; z-index: 3000; transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); padding: 25px;
+            display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+        }
+        .cart-panel.open { right: 0; }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--powder); padding-bottom: 10px; }
+        .close-cart { background: none; border: none; font-size: 30px; cursor: pointer; color: var(--text-dark); }
+        
+        .cart-items { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; padding-right: 5px; }
+        .cart-item { display: flex; gap: 12px; align-items: center; background: var(--bg-light); padding: 10px; border-radius: 15px; border: 1px solid #f0f0f0; }
+        .cart-item img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; }
+        .cart-item-info { flex-grow: 1; }
+        .cart-item-info h4 { font-size: 13px; margin-bottom: 4px; line-height: 1.2; color: var(--wine); }
+        .qty-controls { display: flex; align-items: center; gap: 8px; background: white; padding: 4px 8px; border-radius: 20px; border: 1px solid #ddd; }
+        .qty-btn { background: none; border: none; font-size: 16px; font-weight: bold; color: var(--wine); cursor: pointer; width: 20px; }
+        
+        .cart-footer { margin-top: 15px; padding-top: 15px; border-top: 2px solid var(--powder); }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--text-dark); }
+        .input-group input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #ddd; outline: none; transition: 0.3s; font-family: inherit; }
+        .input-group input:focus { border-color: var(--wine); }
+        
+        .checkout-btn { width: 100%; background: var(--wine); color: white; padding: 15px; border: none; border-radius: 15px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .checkout-btn:hover { background: #360f1b; }
+
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">🌸 Amélie</a>
+        <div class="header-tools">
+            <a href="custom.html" class="custom-cake-btn">Собрать свой торт 🎂</a>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Поиск десерта..." oninput="handleSearch()">
+            </div>
+            <button class="cart-icon-wrapper" id="cartBtnIcon" onclick="toggleCart()">
+                🛒 <span class="cart-badge" id="cartCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="catalog-controls">
+        <h1 style="margin-bottom: 20px;">Наши шедевры</h1>
+        <div class="filters" id="filtersContainer">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">Всё меню</button>
+            <button class="filter-btn" onclick="filterCategory('cakes', this)">Торты & Бенто</button>
+            <button class="filter-btn" onclick="filterCategory('cupcakes', this)">Капкейки</button>
+            <button class="filter-btn" onclick="filterCategory('macarons', this)">Макаронс</button>
+            <button class="filter-btn fav-filter" onclick="filterFavorites(this)">Избранное ❤️</button>
+        </div>
+        <select class="sort-select" onchange="handleSort(this.value)">
+            <option value="default">Сортировка по умолчанию</option>
+            <option value="cheap">Сначала дешевле</option>
+            <option value="expensive">Сначала дороже</option>
+        </select>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+
+    <div class="modal-overlay" id="infoModal" onclick="closeModalOnBg(event)">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <img id="modalImg" class="modal-img" src="" alt="">
+            <h2 id="modalTitle" style="font-size: 22px;"></h2>
+            <p id="modalDesc" style="margin: 15px 0; color: var(--text-light); font-size: 14px; line-height: 1.5;"></p>
+            <div id="modalPrice" style="font-weight: 700; font-size: 24px; color: var(--wine);"></div>
+        </div>
+    </div>
+
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-panel" id="cartPanel">
+        <div class="cart-header">
+            <h2>Корзина 🛒</h2>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        
+        <div class="cart-items" id="cartItemsContainer"></div>
+        
+        <div class="cart-footer">
+            <div class="input-group">
+                <label>Имя</label>
+                <input type="text" id="clientName" placeholder="Анна" required>
+            </div>
+            <div class="input-group">
+                <label>Телефон</label>
+                <input type="tel" id="clientPhone" placeholder="+7 (999) 000-00-00" required>
+            </div>
+            <div class="input-group">
+                <label>Дата и время (минимум +6 часов)</label>
+                <input type="datetime-local" id="orderTime" required>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; color: var(--wine); margin: 15px 0;">
+                <span>Итого:</span>
+                <span id="cartTotal">0 ₽</span>
+            </div>
+            <button class="checkout-btn" onclick="processCheckout()">Заказать в Telegram</button>
+        </div>
+    </div>
+
+    <script>
+        // База данных товаров
+       const productsData = [
+    { id: 1, name: 'Шоколадный десерт с вишней', price: 690, img: 'https://content2.flowwow-images.com/data/flowers/524x524/00/1766406406_61632600.jpg', category: 'cupcakes', desc: 'Насыщенный шоколадный вкус в сочетании с кислинкой вишни.' },
+    { id: 2, name: 'Шоколадные капкейки Love', price: 1850, img: 'https://content2.flowwow-images.com/data/flowers/524x524/95/1766578903_55337395.jpg', category: 'cupcakes', desc: 'Набор нежных капкейков с праздничным декором.' },
+    { id: 3, name: 'Шоколадные капкейки с голубикой', price: 2500, img: 'https://content2.flowwow-images.com/data/flowers/524x524/25/1765116171_22348625.jpg', category: 'cupcakes', desc: 'Шоколадная основа и свежая садовая голубика.' },
+    { id: 4, name: 'Ванильные капкейки с цветами', price: 1850, img: 'https://content2.flowwow-images.com/data/flowers/524x524/48/1766579657_30193448.jpg', category: 'cupcakes', desc: 'Классическая ваниль и изящный цветочный декор.' },
+    { id: 5, name: 'Ванильные капкейки с золотом', price: 2500, img: 'https://content2.flowwow-images.com/data/flowers/524x524/99/1766579126_84236499.jpg', category: 'cupcakes', desc: 'Премиальное оформление с пищевым золотом.' },
+    { id: 6, name: 'Фисташковые капкейки с цветами', price: 2700, img: 'https://content2.flowwow-images.com/data/flowers/524x524/69/1766580058_36694469.jpg', category: 'cupcakes', desc: 'Натуральная фисташковая паста и нежный крем.' },
+    { id: 7, name: 'Фисташковые капкейки с малиной', price: 2000, img: 'https://content2.flowwow-images.com/data/flowers/524x524/18/1766580465_11054018.jpg', category: 'cupcakes', desc: 'Идеальное сочетание фисташки и малинового конфи.' },
+    { id: 8, name: 'Детский тортик с мишкой', price: 8000, img: 'https://content2.flowwow-images.com/data/flowers/524x524/10/1765974264_46271110.jpg', category: 'cakes', desc: 'Самый милый торт для первого дня рождения.' },
+    { id: 9, name: 'Набор подарочных макаронс', price: 2800, img: 'https://content2.flowwow-images.com/data/flowers/524x524/81/1770927289_89161481.jpg', category: 'macarons', desc: 'Ассорти изысканных вкусов в праздничной упаковке.' },
+    { id: 10, name: 'Чизкейк нью-йорк пирожные-сердца', price: 1800, img: 'https://content2.flowwow-images.com/data/flowers/524x524/78/1770880965_23222578.jpg', category: 'cakes', desc: 'Классический чизкейк в оригинальной форме сердец.' },
+    { id: 11, name: 'Набор макаронс', price: 2800, img: 'https://content2.flowwow-images.com/data/flowers/524x524/91/1770927552_73754191.jpg', category: 'macarons', desc: 'Тонкая корочка и нежная начинка из натуральных ягод.' },
+    { id: 12, name: 'Муссовый бенто-торт сердце', price: 2500, img: 'https://content2.flowwow-images.com/data/flowers/524x524/72/1770931073_43732272.jpg', category: 'cakes', desc: 'Легкий мусс и зеркальная глазурь. Вес ~450г.' },
+    { id: 13, name: 'Торт-ламбет с ангелом', price: 9800, img: 'https://content2.flowwow-images.com/data/flowers/524x524/18/1765972712_16723718.jpg', category: 'cakes', desc: 'Винтажный стиль и ручная работа. Шедевр для особого случая.' },
+    { id: 14, name: 'Капкейки Love к 14 февраля', price: 1850, img: 'https://content2.flowwow-images.com/data/flowers/524x524/70/1770930333_93554470.jpg', category: 'cupcakes', desc: 'Романтичный набор для ваших любимых.' },
+    { id: 15, name: 'Клубника в шоколаде', price: 4200, img: 'https://content2.flowwow-images.com/data/flowers/524x524/96/1766404986_45319696.jpg', category: 'macarons', desc: 'Свежая клубника в бельгийском шоколаде Callebaut.' },
+    { id: 16, name: 'Бенто-торт Love', price: 2800, img: 'https://content2.flowwow-images.com/data/flowers/524x524/87/1765188774_84512387.jpg', category: 'cakes', desc: 'Мини-торт для двоих с индивидуальной надписью.' },
+    { id: 17, name: 'Бенто-торт Love 14', price: 2800, img: 'https://content2.flowwow-images.com/data/flowers/524x524/79/1770882593_83742379.jpg', category: 'cakes', desc: 'Стильный дизайн и ваш любимый вкус внутри.' },
+    { id: 18, name: 'Торт-ламбет с картинкой', price: 10450, img: 'https://content2.flowwow-images.com/data/flowers/524x524/38/1766583775_44053338.jpg', category: 'cakes', desc: 'Сложный декор с использованием сахарной печати.' },
+    { id: 19, name: 'Шоколадный бенто-тортик с цветами', price: 3100, img: 'https://content2.flowwow-images.com/data/flowers/524x524/23/1765128887_31067223.jpg', category: 'cakes', desc: 'Шоколадный бисквит, крем-чиз и живые цветы.' },
+    { id: 20, name: 'ПП Трюфели', price: 1200, img: 'https://content2.flowwow-images.com/data/flowers/524x524/25/1765116171_22348625.jpg', category: 'macarons', desc: 'Полезные сладости без сахара на основе какао и фиников.' }
+        ];
+
+        let currentProducts = [...productsData];
+        let cart = [];
+
+        // Инициализация
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProducts(currentProducts);
+            document.getElementById('orderTime').min = getMinDateTime();
+        });
+
+        // --- Рендер товаров ---
+        function renderProducts(productsToRender) {
+            const grid = document.getElementById('productGrid');
+            const favorites = JSON.parse(localStorage.getItem('amelie_favs')) || [];
+            
+            if(productsToRender.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #999; padding: 50px;">Десерты не найдены 🌸</div>';
+                return;
+            }
+
+            grid.innerHTML = productsToRender.map(p => {
+                const isFav = favorites.includes(p.id) ? 'active' : '';
+                const heartIcon = favorites.includes(p.id) ? '❤️' : '🤍';
+                
+                return `
+                <div class="card">
+                    <div class="img-wrap" onclick="openModal(${p.id})">
+                        <img src="${p.img}" alt="${p.name}">
+                        <div class="info-btn">i</div>
+                    </div>
+                    <button class="heart-btn ${isFav}" onclick="toggleHeart(this, ${p.id})">${heartIcon}</button>
+                    <h3>${p.name}</h3>
+                    <div class="card-bottom">
+                        <div class="price">${p.price.toLocaleString('ru-RU')} ₽</div>
+                        <button class="add-to-cart" onclick="addToCart(this, ${p.id})">В корзину</button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // --- Поиск, Фильтры, Сортировка ---
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            resetFiltersUI();
+            currentProducts = productsData.filter(p => p.name.toLowerCase().includes(query));
+            renderProducts(currentProducts);
+        }
+
+        function filterCategory(cat, btnElement) {
+            document.getElementById('searchInput').value = '';
+            updateActiveButton(btnElement);
+            if (cat === 'all') currentProducts = [...productsData];
+            else currentProducts = productsData.filter(p => p.category === cat);
+            renderProducts(currentProducts);
+        }
+
+        function filterFavorites(btnElement) {
+            document.getElementById('searchInput').value = '';
+            updateActiveButton(btnElement);
+            const favorites = JSON.parse(localStorage.getItem('amelie_favs')) || [];
+            currentProducts = productsData.filter(p => favorites.includes(p.id));
+            renderProducts(currentProducts);
+        }
+
+        function handleSort(val) {
+            let sorted = [...currentProducts];
+            if (val === 'cheap') sorted.sort((a, b) => a.price - b.price);
+            if (val === 'expensive') sorted.sort((a, b) => b.price - a.price);
+            if (val === 'default') sorted = [...productsData].filter(p => currentProducts.includes(p)); // Возврат к изначальному порядку
+            renderProducts(sorted);
+        }
+
+        function updateActiveButton(btnElement) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+        function resetFiltersUI() {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.filter-btn').classList.add('active'); // Выделяем "Все"
+        }
+
+        // --- Избранное (LocalStorage) ---
+        function toggleHeart(btn, id) {
+            btn.classList.toggle('active');
+            let favorites = JSON.parse(localStorage.getItem('amelie_favs')) || [];
+            
+            if(btn.classList.contains('active')) {
+                btn.innerHTML = '❤️';
+                if(!favorites.includes(id)) favorites.push(id);
+            } else {
+                btn.innerHTML = '🤍';
+                favorites = favorites.filter(favId => favId !== id);
+                // Если мы находимся во вкладке "Избранное", удаляем карточку сразу
+                if(document.querySelector('.fav-filter').classList.contains('active')){
+                    currentProducts = currentProducts.filter(p => p.id !== id);
+                    renderProducts(currentProducts);
+                }
+            }
+            localStorage.setItem('amelie_favs', JSON.stringify(favorites));
+        }
+
+        // --- Быстрый просмотр (Модалка) ---
+        function openModal(id) {
+            const product = productsData.find(p => p.id === id);
+            document.getElementById('modalImg').src = product.img;
+            document.getElementById('modalTitle').innerText = product.name;
+            document.getElementById('modalDesc').innerText = product.desc;
+            document.getElementById('modalPrice').innerText = product.price.toLocaleString('ru-RU') + ' ₽';
+            document.getElementById('infoModal').style.display = 'flex';
+            setTimeout(() => document.getElementById('infoModal').style.opacity = '1', 10);
+        }
+        function closeModal() {
+            document.getElementById('infoModal').style.display = 'none';
+        }
+        function closeModalOnBg(e) {
+            if (e.target.id === 'infoModal') closeModal();
+        }
+
+        // --- Корзина и Анимация ---
+        function addToCart(btnElement, id) {
+            const product = productsData.find(p => p.id === id);
+            let existing = cart.find(item => item.id === id);
+            
+            if(existing) existing.qty += 1;
+            else cart.push({ ...product, qty: 1 });
+            
+            updateCartUI();
+            animateCat(btnElement);
+            
+            const originalText = btnElement.innerText;
+            btnElement.innerText = 'Добавлено ✓';
+            btnElement.classList.add('success');
+            setTimeout(() => {
+                btnElement.innerText = originalText;
+                btnElement.classList.remove('success');
+            }, 1500);
+        }
+
+        function animateCat(startBtn) {
+            const cat = document.createElement('div');
+            cat.innerText = '🐈';
+            cat.className = 'cat-fly';
+            
+            const startRect = startBtn.getBoundingClientRect();
+            cat.style.left = `${startRect.left + startRect.width / 2}px`;
+            cat.style.top = `${startRect.top}px`;
+            document.body.appendChild(cat);
+            
+            const targetRect = document.getElementById('cartBtnIcon').getBoundingClientRect();
+            
+            setTimeout(() => {
+                cat.style.left = `${targetRect.left}px`;
+                cat.style.top = `${targetRect.top}px`;
+                cat.style.transform = 'scale(0.3) rotate(15deg)';
+                cat.style.opacity = '0';
+            }, 50);
+            
+            setTimeout(() => cat.remove(), 850);
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cartItemsContainer');
+            const totalEl = document.getElementById('cartTotal');
+            
+            let totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cartCount').innerText = totalQty;
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999; margin-top:40px;">Корзина пуста. Выберите десерт! 🍰</p>';
+                totalEl.innerText = '0 ₽';
+                return;
+            }
+
+            container.innerHTML = '';
+            let totalSum = 0;
+
+            cart.forEach((item, index) => {
+                totalSum += (item.price * item.qty);
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.img}" alt="${item.name}">
+                        <div class="cart-item-info">
+                            <h4>${item.name}</h4>
+                            <div style="font-weight: 600; font-size: 14px;">${(item.price * item.qty).toLocaleString('ru-RU')} ₽</div>
+                        </div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
+                            <span style="font-size: 14px; font-weight: 600; width: 15px; text-align: center;">${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+            totalEl.innerText = totalSum.toLocaleString('ru-RU') + ' ₽';
+        }
+
+        function changeQty(index, delta) {
+            cart[index].qty += delta;
+            if(cart[index].qty <= 0) cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            document.getElementById('cartPanel').classList.toggle('open');
+            document.getElementById('cartOverlay').classList.toggle('show');
+            document.getElementById('orderTime').min = getMinDateTime(); // Обновляем календарь при открытии
+        }
+
+        // --- Календарь и Отправка ---
+        function getMinDateTime() {
+            let now = new Date();
+            now.setHours(now.getHours() + 6);
+            return new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+        }
+
+        function processCheckout() {
+            if(cart.length === 0) return alert('Ваша корзина пуста!');
+            
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const time = document.getElementById('orderTime').value;
+            
+            if(!name || !phone || !time) return alert('Пожалуйста, заполните все данные для заказа.');
+
+            // Проверка времени
+            const selectedDate = new Date(time);
+            const minAllowedDate = new Date();
+            minAllowedDate.setHours(minAllowedDate.getHours() + 5); 
+            
+            if (selectedDate < minAllowedDate) {
+                alert('Извините, мы готовим десерты свежими. Минимальное время заказа — через 6 часов.');
+                document.getElementById('orderTime').value = '';
+                return;
+            }
+
+            let orderText = `✨ НОВЫЙ ЗАКАЗ ИЗ КАТАЛОГА:\n\n`;
+            orderText += `👤 Имя: ${name}\n📞 Тел: ${phone}\n\n`;
+            
+            let total = 0;
+            cart.forEach(item => {
+                orderText += `🍰 ${item.name} (x${item.qty}) = ${item.price * item.qty}₽\n`;
+                total += (item.price * item.qty);
+            });
+            
+            orderText += `\n📅 Дата/Время: ${time.replace('T', ' ')}\n💰 ИТОГО: ${total}₽`;
+
+            window.open(`https://t.me/Amelietasty_bot?text=${encodeURIComponent(orderText)}`, '_blank');
+        }
+    </script>
+</body>
+</html>

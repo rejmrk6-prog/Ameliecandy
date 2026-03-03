@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amélie | Конструктор десерта</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wine: #4A1525;
+            --powder: #FDECEF;
+            --white: #FFFFFF;
+            --text-dark: #333333;
+            --text-light: #777777;
+            --bg-light: #FDFBFB;
+            --shadow: 0 10px 25px rgba(74, 21, 37, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-light); color: var(--text-dark); }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; color: var(--wine); }
+
+        /* Шапка */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 5%; background-color: var(--white); box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+        .logo { font-size: 28px; font-weight: 700; color: var(--wine); text-decoration: none; }
+        .back-link { font-weight: 600; color: var(--text-light); text-decoration: none; transition: 0.3s; }
+        .back-link:hover { color: var(--wine); }
+
+        /* Контейнер конструктора */
+        .builder-container {
+            max-width: 800px; margin: 40px auto; background: var(--white);
+            border-radius: 25px; padding: 40px; box-shadow: var(--shadow);
+        }
+        
+        .builder-header { text-align: center; margin-bottom: 30px; }
+        .builder-header h1 { font-size: 36px; margin-bottom: 10px; }
+
+        /* Прогресс бар */
+        .progress-container { display: flex; justify-content: space-between; position: relative; margin-bottom: 40px; }
+        .progress-container::before {
+            content: ''; position: absolute; top: 50%; left: 0; transform: translateY(-50%);
+            height: 4px; width: 100%; background: #f0f0f0; z-index: 1;
+        }
+        .progress-bar {
+            position: absolute; top: 50%; left: 0; transform: translateY(-50%);
+            height: 4px; width: 0%; background: var(--wine); z-index: 1; transition: 0.4s ease;
+        }
+        .step-indicator {
+            width: 35px; height: 35px; background: #f0f0f0; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: 600;
+            color: var(--text-light); z-index: 2; transition: 0.4s; position: relative;
+        }
+        .step-indicator.active { background: var(--wine); color: var(--white); }
+        .step-indicator.completed { background: var(--powder); color: var(--wine); }
+
+        /* Шаги формы */
+        .step-content { display: none; animation: fadeIn 0.5s ease; }
+        .step-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .step-title { font-size: 24px; margin-bottom: 20px; text-align: center; }
+
+        /* Радио-кнопки в виде карточек (Выбор основы и начинки) */
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .option-card {
+            border: 2px solid #f0f0f0; border-radius: 15px; padding: 20px; text-align: center;
+            cursor: pointer; transition: 0.3s;
+        }
+        .option-card:hover { border-color: var(--powder); transform: translateY(-3px); }
+        .option-card.selected { border-color: var(--wine); background-color: var(--powder); }
+        .option-card input { display: none; }
+        .option-icon { font-size: 40px; margin-bottom: 10px; }
+        .option-title { font-weight: 600; font-size: 16px; margin-bottom: 5px; }
+        .option-desc { font-size: 12px; color: var(--text-light); }
+
+        /* Поля ввода (Дизайн и контакты) */
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-dark); }
+        .input-group textarea, .input-group input {
+            width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 10px;
+            font-family: inherit; font-size: 14px; outline: none; transition: 0.3s;
+        }
+        .input-group textarea { resize: vertical; min-height: 100px; }
+        .input-group input:focus, .input-group textarea:focus { border-color: var(--wine); }
+
+        /* Кнопки навигации */
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; }
+        .btn {
+            padding: 12px 25px; border-radius: 20px; font-weight: 600; font-family: inherit;
+            cursor: pointer; transition: 0.3s; border: none; font-size: 15px;
+        }
+        .btn-prev { background: #f0f0f0; color: var(--text-dark); }
+        .btn-prev:hover { background: #e0e0e0; }
+        .btn-next { background: var(--wine); color: var(--white); margin-left: auto; }
+        .btn-next:hover { background: #360f1b; box-shadow: 0 5px 15px rgba(74, 21, 37, 0.3); }
+
+        @media (max-width: 600px) { .builder-container { margin: 20px; padding: 20px; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="catalog.html" class="logo">🌸 Amélie</a>
+        <a href="catalog.html" class="back-link">← В каталог</a>
+    </header>
+
+    <div class="builder-container">
+        <div class="builder-header">
+            <h1>Создай свой шедевр</h1>
+            <p style="color: var(--text-light);">Соберем десерт твоей мечты за 4 простых шага</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+            <div class="step-indicator active" id="ind-1">1</div>
+            <div class="step-indicator" id="ind-2">2</div>
+            <div class="step-indicator" id="ind-3">3</div>
+            <div class="step-indicator" id="ind-4">4</div>
+        </div>
+
+        <form id="customOrderForm">
+            <div class="step-content active" id="step-1">
+                <h2 class="step-title">Что будем готовить?</h2>
+                <div class="options-grid">
+                    <label class="option-card" onclick="selectOption(this, 'base')">
+                        <input type="radio" name="base" value="Бенто-торт" required>
+                        <div class="option-icon">🎂</div>
+                        <div class="option-title">Бенто-торт</div>
+                        <div class="option-desc">~400-500г, на 1-2 персоны</div>
+                    </label>
+                    <label class="option-card" onclick="selectOption(this, 'base')">
+                        <input type="radio" name="base" value="Большой торт">
+                        <div class="option-icon">🍰</div>
+                        <div class="option-title">Большой торт</div>
+                        <div class="option-desc">От 1.5 кг, для праздника</div>
+                    </label>
+                    <label class="option-card" onclick="selectOption(this, 'base')">
+                        <input type="radio" name="base" value="Капкейки">
+                        <div class="option-icon">🧁</div>
+                        <div class="option-title">Капкейки</div>
+                        <div class="option-desc">Набор от 4 штук</div>
+                    </label>
+                </div>
+                <div class="nav-buttons">
+                    <button type="button" class="btn btn-next" onclick="nextStep(1)">Далее →</button>
+                </div>
+            </div>
+
+            <div class="step-content" id="step-2">
+                <h2 class="step-title">Выбери вкус</h2>
+                <div class="options-grid">
+                    <label class="option-card" onclick="selectOption(this, 'flavor')">
+                        <input type="radio" name="flavor" value="Сникерс" required>
+                        <div class="option-icon">🍫</div>
+                        <div class="option-title">Сникерс</div>
+                        <div class="option-desc">Шоколадный бисквит, карамель, арахис</div>
+                    </label>
+                    <label class="option-card" onclick="selectOption(this, 'flavor')">
+                        <input type="radio" name="flavor" value="Клубника-Ваниль">
+                        <div class="option-icon">🍓</div>
+                        <div class="option-title">Клубника-Ваниль</div>
+                        <div class="option-desc">Светлый бисквит, нежное конфи</div>
+                    </label>
+                    <label class="option-card" onclick="selectOption(this, 'flavor')">
+                        <input type="radio" name="flavor" value="Красный бархат">
+                        <div class="option-icon">🍒</div>
+                        <div class="option-title">Красный бархат</div>
+                        <div class="option-desc">Классика с крем-чизом</div>
+                    </label>
+                </div>
+                <div class="nav-buttons">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">← Назад</button>
+                    <button type="button" class="btn btn-next" onclick="nextStep(2)">Далее →</button>
+                </div>
+            </div>
+
+            <div class="step-content" id="step-3">
+                <h2 class="step-title">Внешний вид и декор</h2>
+                <div class="input-group">
+                    <label>Каким ты видишь свой десерт? (Цвет, надпись, рисунок)</label>
+                    <textarea id="designDesc" placeholder="Например: Хочу нежно-розовый фон и надпись 'С днем рождения, мама!' белым кремом..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Ссылка на референс (если есть пример фото)</label>
+                    <input type="url" id="designLink" placeholder="Вставь ссылку на Pinterest или Яндекс.Картинки">
+                </div>
+                <div class="nav-buttons">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(3)">← Назад</button>
+                    <button type="button" class="btn btn-next" onclick="nextStep(3)">Далее →</button>
+                </div>
+            </div>
+
+            <div class="step-content" id="step-4">
+                <h2 class="step-title">Оформление заказа</h2>
+                <div class="input-group">
+                    <label>Твое имя *</label>
+                    <input type="text" id="clientName" placeholder="Анна" required>
+                </div>
+                <div class="input-group">
+                    <label>Номер телефона *</label>
+                    <input type="tel" id="clientPhone" placeholder="+7 (999) 000-00-00" required>
+                </div>
+                <div class="input-group">
+                    <label>Желаемая дата и время готовности *</label>
+                    <input type="datetime-local" id="orderTime" required>
+                </div>
+                <div class="nav-buttons">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(4)">← Назад</button>
+                    <button type="button" class="btn btn-next" onclick="submitCustomOrder()">Отправить в Telegram ✨</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        // Минимальное время (как в каталоге)
+        window.addEventListener('DOMContentLoaded', () => {
+            let now = new Date();
+            now.setHours(now.getHours() + 24); // Для кастомных заказов лучше давать минимум 24 часа
+            document.getElementById('orderTime').min = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+        });
+
+        // Визуальное выделение карточек
+        function selectOption(element, groupName) {
+            document.querySelectorAll(`input[name="${groupName}"]`).forEach(input => {
+                input.parentElement.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        function updateProgress() {
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            for (let i = 1; i <= totalSteps; i++) {
+                const ind = document.getElementById(`ind-${i}`);
+                ind.classList.remove('active', 'completed');
+                if (i < currentStep) ind.classList.add('completed');
+                if (i === currentStep) ind.classList.add('active');
+            }
+        }
+
+        function nextStep(step) {
+            // Валидация перед переходом
+            if (step === 1 && !document.querySelector('input[name="base"]:checked')) {
+                alert("Пожалуйста, выбери основу десерта!"); return;
+            }
+            if (step === 2 && !document.querySelector('input[name="flavor"]:checked')) {
+                alert("Пожалуйста, выбери вкус!"); return;
+            }
+
+            document.getElementById(`step-${step}`).classList.remove('active');
+            currentStep++;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+            updateProgress();
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step-${step}`).classList.remove('active');
+            currentStep--;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+            updateProgress();
+        }
+
+        function submitCustomOrder() {
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const time = document.getElementById('orderTime').value;
+            
+            if (!name || !phone || !time) {
+                alert("Пожалуйста, заполните все обязательные поля со звездочкой!");
+                return;
+            }
+
+            const base = document.querySelector('input[name="base"]:checked').value;
+            const flavor = document.querySelector('input[name="flavor"]:checked').value;
+            const designDesc = document.getElementById('designDesc').value.trim() || "Не указан";
+            const designLink = document.getElementById('designLink').value.trim() || "Нет ссылки";
+
+            let orderText = `🎨 НОВЫЙ ИНДИВИДУАЛЬНЫЙ ЗАКАЗ:\n\n`;
+            orderText += `👤 Клиент: ${name}\n📞 Телефон: ${phone}\n📅 Дата: ${time.replace('T', ' ')}\n\n`;
+            orderText += `🛠 Что готовим: ${base}\n`;
+            orderText += `👅 Вкус: ${flavor}\n\n`;
+            orderText += `✨ Дизайн:\n${designDesc}\n`;
+            if(designLink !== "Нет ссылки") orderText += `🔗 Референс: ${designLink}`;
+
+            const botUrl = `https://t.me/Amelietasty_bot?text=${encodeURIComponent(orderText)}`;
+            window.open(botUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
